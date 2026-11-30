@@ -559,6 +559,9 @@ class OpenRouterCompatImageProvider(ImageGenProvider):
         for entry in self._live_models():
             merged.setdefault(entry["id"], entry)
         if merged:
+            if self._supports_image_api:
+                for model_id, meta in _IMAGE_API_MODELS.items():
+                    merged.setdefault(model_id, {"id": model_id, "display": meta["display"], "strengths": f"{meta['strengths']} (Image API)"})
             return sorted(merged.values(), key=lambda m: (_MODEL_PRIORITY.get(m["id"], 2), m["id"]))
         models = [{"id": model_id, **meta} for model_id, meta in _KNOWN_MODEL_META.items()]
         if self._supports_image_api:
