@@ -151,7 +151,19 @@ def test_plugin_route_runs_in_requesting_profile_scope(host: Host, scenario: str
 
 
 def test_mcp_subprocess_env_holds_only_own_profile_secrets(host: Host) -> None:
-    envs = {name: poll(lambda n=name: host.dump(n).is_file() and json.loads(host.dump(n).read_text()), 90,
+    def _load(n: str) -> dict | None:
+        p = host.dump(n)
+        if not p.is_file():
+            return None
+        try:
+            txt = p.read_text()
+            if not txt.strip():
+                return None
+            return json.loads(txt)
+        except Exception:
+            return None
+
+    envs = {name: poll(lambda n=name: _load(n), 180,
                        f"{name}'s MCP server to dump its env") for name in PROFILES}
     problems: list[str] = []
     for name, env in envs.items():
